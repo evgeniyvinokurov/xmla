@@ -22,18 +22,18 @@ class Main {
 		let self = this;
 
 		self.modalEl.classList.remove("hide");
-		
+
 		let thtml = Templater.templates["product-card-modal"];
 		let html = Templater.template(thtml, p);
-		
+
 		self.modalContentEl.innerHTML = html;
 		document.querySelector(".modal .close").addEventListener("click", function(e){		
 			self.modalEl.classList.add("hide");
 			history.pushState({}, "", window.history.state.prevUrl);
-		});	
-		
+		});
+
 		let itempage = "/catalog/details/" + p.id + ".xml";
-				
+
 		if (itempage == location.pathname) {
 			history.pushState({prevUrl: "/catalog/" }, "", itempage);
 		} else {

@@ -1,17 +1,24 @@
-# set base image (host OS)
-FROM python:3.12-alpine
+# Базовый образ
+FROM python:3.11-slim
 
-# set the working directory in the container
-WORKDIR app
+# Установка рабочей директории в контейнере
+WORKDIR .
 
-# copy the dependencies file to the working directory
-COPY . /app
+# Копирование зависимостей и их установка
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# install dependencies
-RUN pip3 install -r requirements.txt
+# Копирование исходного кода
+COPY index.py . 
+COPY codes/ ./codes/ 
+COPY imports/ ./imports/ 
+COPY static/ ./static/ 
+COPY views/ ./views/ 
+COPY xml/ ./xml/
 
-EXPOSE 8000
 
-# start server
-ENTRYPOINT ["python3"]
-CMD ["index.py"]
+# Открытие порта внутри контейнера
+EXPOSE 8080
+
+# Запуск приложения с помощью Gunicorn
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "index:app"]

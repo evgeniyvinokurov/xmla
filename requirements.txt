@@ -1,3 +1,4 @@
 bottle
 pytest
 selenium
+gunicorn==23.0.0
