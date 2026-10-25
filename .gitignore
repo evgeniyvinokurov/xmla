@@ -19,3 +19,4 @@ static/pics/*
 yarn.lock
 bottleenv/*
 tests/pytest/__pycache__/*
+env/*
