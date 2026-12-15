@@ -74,8 +74,7 @@ def predecline(id, preorderId):
 def orderProduct(id, opts):
     file = id + ".xml"
     if (os.path.isfile(base.preorderspath + opts["preorderid"] + "/" + file)):
-        moveToOrder(file, opts)
-        return True
+        return moveToOrder(file, opts)
     else:
         return False
     
@@ -123,56 +122,55 @@ def moveToOrder(file, opts):
     pathuser = base.orderspath + user["email"] + "/"
     pathorder = base.orderspath + user["email"]+ "/" + str(opts["orderid"]) + "/"
 
-    if (os.path.isdir(pathuser)):
-        if (os.path.isdir(pathorder)):
-            moveToOrderOs(file, pathorder, opts["preorderid"])
-        else:
-            os.mkdir(pathorder)
-            moveToOrderOs(file, pathorder, opts["preorderid"])
-    else:
-        os.mkdir(pathuser)
-        os.mkdir(pathorder)
-        moveToOrderOs(file, pathorder, opts["preorderid"])
+    os.makedirs(pathuser, exist_ok=True)
+    os.makedirs(pathorder, exist_ok=True)
+    return moveToOrderOs(file, pathorder, opts["preorderid"])
 
 def moveToPreOrder(file, opts):
     pathpreuser = base.preorderspath + str(opts["preorderid"]) + "/"
 
-    if (os.path.isdir(pathpreuser)):
-        moveToPreOrderOs(file, pathpreuser)
-    else:
-        os.mkdir(pathpreuser)
-        moveToPreOrderOs(file, pathpreuser)
-    return opts["preorderid"]
+    os.makedirs(pathpreuser, exist_ok=True)
+    if moveToPreOrderOs(file, pathpreuser):
+        return opts["preorderid"]
+    return False
 
 def moveToPreOrderOs(file, pathpreorder):
-    shutil.move(base.productspath + file, pathpreorder + file)
+    try:
+        shutil.move(base.productspath + file, pathpreorder + file)
+    except FileNotFoundError:
+        # файл уже забрал параллельный запрос — защита от догпайла
+        return False
+    return True
 
 def moveToOrderOs(file, pathorder, preorderid):
-    shutil.move(base.preorderspath + preorderid + "/" + file, pathorder + file)
-    
+    try:
+        shutil.move(base.preorderspath + preorderid + "/" + file, pathorder + file)
+    except FileNotFoundError:
+        # файл уже забрал параллельный запрос — защита от догпайла
+        return False
+
     pathpreorder = base.preorderspath + preorderid + "/"
     if len(os.listdir(pathpreorder)) == 0:
         shutil.rmtree(pathpreorder)
+    return True
+
 
 def moveBack(pathorder, file, preorderid):
     pathproduct = base.preorderspath + preorderid + "/"  + file
     pathorder = pathorder + file
 
     pathpreorder = base.preorderspath + preorderid
-    if not os.path.isdir(pathpreorder):
-        os.mkdir(pathpreorder)
+    os.makedirs(pathpreorder, exist_ok=True)
 
     shutil.move(pathorder, pathproduct)
 
 def preMoveBack(pathpreorder, file):
     pathproduct = base.productspath + file
     pathpreorderfile = pathpreorder + file
-    shutil.move(pathpreorderfile, pathproduct)    
+    try:
+        shutil.move(pathpreorderfile, pathproduct)
+    except FileNotFoundError:
+        return
 
     if len(os.listdir(pathpreorder)) == 0:
         shutil.rmtree(pathpreorder)
-
-
-
-
-    

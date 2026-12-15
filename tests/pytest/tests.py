@@ -2,6 +2,7 @@ import sys
 import os
 import random
 import json
+import shutil
 
 # getting the name of the directory
 # where the this file is present.
@@ -24,10 +25,32 @@ from codes.xmla import tools
 from codes.xmla import export
 from codes.xmla import base
 from codes.xmla import product
+from codes.xmla import imps
 
 from codes.classes.xmlaxmllib import XmlaXmlLib
 
+
+def reset_state():
+    """Очистка заказов/предзаказов/пользователей и пополнение товаров,
+    чтобы каждый тест был независим от остальных."""
+    for d in (base.orderspath, base.preorderspath, base.tempuserspath, base.userspath):
+        for name in os.listdir(d):
+            p = os.path.join(d, name)
+            try:
+                if os.path.isdir(p):
+                    shutil.rmtree(p)
+                else:
+                    os.remove(p)
+            except PermissionError:
+                # директория/файл belong to another user (root) — пропускаем
+                pass
+    imps.testimport()
+
+
 class TestClassXmla:
+    def setup_method(self, method):
+        reset_state()
+
     def test_userCreation(self):
         # crating user        
         params = {}
